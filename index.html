@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function() {
+        // Gracefully handle Vite HMR WebSocket in iframe dev environment
+        var isViteWs = function(str) {
+          if (!str) return false;
+          var s = String(str);
+          return s.indexOf('WebSocket') !== -1 || s.indexOf('[vite]') !== -1 || s.indexOf('vite-hmr') !== -1;
+        };
+
+        var origConsoleError = console.error;
+        console.error = function() {
+          for (var i = 0; i < arguments.length; i++) {
+            var a = arguments[i];
+            if (isViteWs(a) || (a && (isViteWs(a.message) || isViteWs(a.stack)))) {
+              return;
+            }
+          }
+          origConsoleError.apply(console, arguments);
+        };
+
+        var origConsoleWarn = console.warn;
+        console.warn = function() {
+          for (var i = 0; i < arguments.length; i++) {
+            var a = arguments[i];
+            if (isViteWs(a) || (a && (isViteWs(a.message) || isViteWs(a.stack)))) {
+              return;
+            }
+          }
+          origConsoleWarn.apply(console, arguments);
+        };
+
+        window.addEventListener('unhandledrejection', function(e) {
+          if (e && (isViteWs(e.reason) || (e.reason && isViteWs(e.reason.message)))) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+          }
+        }, true);
+
+        window.addEventListener('error', function(e) {
+          if (e && (isViteWs(e.message) || (e.error && isViteWs(e.error.message)))) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+          }
+        }, true);
+
+        // Safe mock for Vite HMR WebSocket in iframe environment
+        if (typeof window !== 'undefined' && window.WebSocket) {
+          var NativeWebSocket = window.WebSocket;
+          window.WebSocket = function(url, protocols) {
+            var urlStr = String(url || '');
+            var isHmr = protocols === 'vite-hmr' || urlStr.indexOf('vite') !== -1 || protocols === 'vite' || urlStr.indexOf('/@vite') !== -1;
+            if (isHmr) {
+              var emitter = new EventTarget();
+              var fakeWs = {
+                url: urlStr,
+                readyState: 1, // WebSocket.OPEN
+                CONNECTING: 0,
+                OPEN: 1,
+                CLOSING: 2,
+                CLOSED: 3,
+                protocol: protocols || '',
+                extensions: '',
+                bufferedAmount: 0,
+                binaryType: 'blob',
+                onopen: null,
+                onclose: null,
+                onerror: null,
+                onmessage: null,
+                send: function() {},
+                close: function() {
+                  fakeWs.readyState = 3;
+                  var evt = new CloseEvent('close', { wasClean: true, code: 1000 });
+                  if (typeof fakeWs.onclose === 'function') fakeWs.onclose(evt);
+                  emitter.dispatchEvent(evt);
+                },
+                addEventListener: function(t, l, o) { emitter.addEventListener(t, l, o); },
+                removeEventListener: function(t, l, o) { emitter.removeEventListener(t, l, o); },
+                dispatchEvent: function(ev) { return emitter.dispatchEvent(ev); }
+              };
+              setTimeout(function() {
+                fakeWs.readyState = 1;
+                var evt = new Event('open');
+                if (typeof fakeWs.onopen === 'function') fakeWs.onopen(evt);
+                emitter.dispatchEvent(evt);
+              }, 10);
+              return fakeWs;
+            }
+            return new NativeWebSocket(url, protocols);
+          };
+          window.WebSocket.prototype = NativeWebSocket.prototype;
+          window.WebSocket.CONNECTING = 0;
+          window.WebSocket.OPEN = 1;
+          window.WebSocket.CLOSING = 2;
+          window.WebSocket.CLOSED = 3;
+        }
+      })();
+    </script>
+    <title>डिजिटल टाचण वही</title>
+    <meta name="description" content="महाराष्ट्रातील शाळांसाठी आधुनिक, सुरक्षित आणि संपूर्ण डिजिटल टाचण वही (Digital Teaching Diary) वेब अॅप्लिकेशन." />
+    <meta name="theme-color" content="#1e1b4b" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="डिजिटल टाचण वही" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <meta property="og:title" content="डिजिटल टाचण वही" />
+    <meta property="og:description" content="महाराष्ट्रातील शाळांसाठी आधुनिक, सुरक्षित आणि संपूर्ण डिजिटल टाचण वही (Digital Teaching Diary) वेब अॅप्लिकेशन." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@300;400;500;600;700;800&family=Noto+Sans+Devanagari:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

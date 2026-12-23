@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Mukta', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #1e293b;
+    background-color: #f8fafc;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 4mm;
+  }
+  
+  html, body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    font-size: 8.5pt !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    width: 297mm !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  /* When print modal is active, hide everything outside the print view */
+  body.daily-tachan-print-active header,
+  body.daily-tachan-print-active footer,
+  body.daily-tachan-print-active .dashboard-screen-content {
+    display: none !important;
+  }
+
+  .daily-tachan-modal-container {
+    position: static !important;
+    padding: 0 !important;
+    background: transparent !important;
+    overflow: visible !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-page-break {
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+
+  table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+  }
+
+  .daily-tachan-sheet {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    box-sizing: border-box !important;
+    width: 289mm !important;
+    max-width: 289mm !important;
+    height: 202mm !important;
+    max-height: 202mm !important;
+    padding: 2.5mm 3.5mm !important;
+    margin: 0 auto !important;
+    border: 1.5px solid #0f172a !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+
+  .daily-tachan-sheet table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+    table-layout: fixed !important;
+  }
+
+  .daily-tachan-sheet th,
+  .daily-tachan-sheet td {
+    border: 1px solid #0f172a !important;
+    padding: 1.5px 3.5px !important;
+    font-size: 8.5pt !important;
+    line-height: 1.25 !important;
+  }
+}

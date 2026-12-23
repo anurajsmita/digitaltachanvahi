@@ -1,0 +1,6 @@
+{
+  "name": "डिजिटल तासिका वही - Digital Teaching Diary",
+  "description": "महाराष्ट्रातील शाळांसाठी आधुनिक, सुरक्षित आणि संपूर्ण डिजिटल तासिका वही (Digital Teaching Diary) वेब अॅप्लिकेशन.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
